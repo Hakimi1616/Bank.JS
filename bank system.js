@@ -1,58 +1,83 @@
 /**
  * Simple Bank Management System
- * Developer: HAKIMI ZIYACH
+ * Developer: Hakimi Ziyach
  * Purpose: Educational Demonstration for GitHub Portfolio
  */
 
 class BankAccount {
-    constructor(owner, balance = 0) {
+    constructor(owner, initialBalance = 0) {
         this.owner = owner;
-        this.balance = balance;
+        this.balance = initialBalance;
         this.transactions = [];
-        this.accountNumber = Math.floor(Math.random() * 9000000000) + 1000000000;
-        console.log(`\n--- Account Created for ${this.owner} ---`);
+        this.accountNumber = Math.floor(Math.random() * 90000000) + 10000000;
+        
+        console.log(`\n--- Account Created Successfully ---`);
+        console.log(`Owner: ${this.owner}`);
         console.log(`Account Number: ${this.accountNumber}`);
+        console.log(`Initial Balance: $${this.balance}`);
     }
 
-    // ገንዘብ ለማስገባት (Deposit)
+    // Deposit Method
     deposit(amount) {
         if (amount > 0) {
             this.balance += amount;
-            this.transactions.push({ type: 'Deposit', amount: amount, date: new Date().toLocaleString() });
-            console.log(`Successfully deposited $${amount}. New balance: $${this.balance}`);
+            this._recordTransaction('Deposit', amount);
+            console.log(`[SUCCESS] Deposited $${amount}. New balance: $${this.balance}`);
         } else {
-            console.log("Deposit amount must be positive!");
+            console.log("[ERROR] Deposit amount must be positive!");
         }
     }
 
-    // ገንዘብ ለማውጣት (Withdraw)
+    // Withdraw Method
     withdraw(amount) {
-        if (amount > this.balance) {
-            console.log("Insufficient funds! Transaction cancelled.");
-        } else if (amount <= 0) {
-            console.log("Withdrawal amount must be positive!");
+        if (amount <= 0) {
+            console.log("[ERROR] Withdrawal amount must be positive!");
+        } else if (amount > this.balance) {
+            console.log(`[DENIED] Insufficient funds! You tried to withdraw $${amount} but your balance is $${this.balance}.`);
         } else {
             this.balance -= amount;
-            this.transactions.push({ type: 'Withdrawal', amount: amount, date: new Date().toLocaleString() });
-            console.log(`Successfully withdrew $${amount}. Remaining balance: $${this.balance}`);
+            this._recordTransaction('Withdrawal', amount);
+            console.log(`[SUCCESS] Withdrew $${amount}. Remaining balance: $${this.balance}`);
         }
     }
 
-    // የሂሳብ መግለጫ ለማየት (Statement)
-    printStatement() {
-        console.log(`\n--- Transaction Statement for ${this.owner} ---`);
-        this.transactions.forEach((trx, index) => {
-            console.log(`${index + 1}. ${trx.date} | ${trx.type}: $${trx.amount}`);
+    // Private helper for recording
+    _recordTransaction(type, amount) {
+        this.transactions.push({
+            type: type,
+            amount: amount,
+            date: new Date().toLocaleString(),
+            remainingBalance: this.balance
         });
-        console.log(`Final Balance: $${this.balance}\n--------------------------------------`);
+    }
+
+    // Print Statement Method
+    printStatement() {
+        console.log(`\n======================================`);
+        console.log(`   TRANSACTION STATEMENT: ${this.owner.toUpperCase()}   `);
+        console.log(`   Account #: ${this.accountNumber}`);
+        console.log(`======================================`);
+        
+        if (this.transactions.length === 0) {
+            console.log("No transactions found.");
+        } else {
+            this.transactions.forEach((trx, index) => {
+                const icon = trx.type === 'Deposit' ? '(+)' : '(-)';
+                console.log(`${index + 1}. ${trx.date} | ${trx.type} ${icon}: $${trx.amount}`);
+            });
+        }
+        
+        console.log(`--------------------------------------`);
+        console.log(`FINAL NET BALANCE: $${this.balance}`);
+        console.log(`======================================\n`);
     }
 }
 
-// ፕሮጀክቱን ለመሞከር (Testing the System)
+// --- Testing the System ---
 const myAccount = new BankAccount("Hakimi Ziyach", 500);
 
 myAccount.deposit(200);
 myAccount.withdraw(150);
 myAccount.deposit(1000);
-myAccount.withdraw(2000); // ይህ ስህተት ማሳየት አለበት (Insufficient funds)
+myAccount.withdraw(2000); // This will trigger the "Insufficient funds" logic
 myAccount.printStatement();
