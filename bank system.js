@@ -1,6 +1,6 @@
 /**
  * Simple Bank Management System
- * Developer: Hakimi Ziyach
+ * Developer: Elnatan Wuletaw
  * Purpose: Educational Demonstration for GitHub Portfolio
  */
 
